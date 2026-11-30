@@ -49,17 +49,22 @@ st.markdown(
         background-color: #F4F6F8 !important;
     }
 
-    /* PERBAIKAN: Menyembunyikan header bawaan streamlit agar tidak memotong konten */
+    /* PERBAIKAN: Header tetap muncul, tapi transparan agar tidak memotong konten */
     [data-testid="stHeader"] {
         background-color: transparent !important;
-        display: none !important;
     }
 
-    /* PERBAIKAN: Menambah padding atas agar konten tidak mepet ke atas */
+    /* PERBAIKAN: Padding atas dan transisi halus saat sidebar dibuka/tutup */
     .block-container {
-        padding-top: 4rem !important;
+        padding-top: 4.5rem !important; 
         padding-bottom: 3rem;
         max-width: 1500px;
+        transition: all 0.3s ease; /* Efek transisi saat geser */
+    }
+
+    /* Memastikan container utama tidak melebar terlalu penuh saat sidebar ditutup */
+    [data-testid="stAppViewContainer"] > section > div {
+        transition: width 0.3s ease, margin 0.3s ease;
     }
 
     /* Semua teks utama gelap */
@@ -292,6 +297,7 @@ st.markdown(
         padding: 22px;
         box-shadow: 0 4px 18px rgba(20, 35, 50, 0.035);
         height: 100%;
+        margin-bottom: 20px; 
     }
 
     .card-label {
@@ -626,7 +632,7 @@ def ambil_rekomendasi(df, target_nutrisi, jumlah=5):
 
 
 # =========================================================
-# 4. FUNGSI KOMPONEN TAMPILAN (DIPISAH UNTUK MENCEGAH CRASH)
+# 4. FUNGSI KOMPONEN TAMPILAN
 # =========================================================
 
 def tampilkan_header(judul, deskripsi):
@@ -634,9 +640,14 @@ def tampilkan_header(judul, deskripsi):
     st.markdown(f'<div class="section-subtitle">{deskripsi}</div>', unsafe_allow_html=True)
 
 def tampilkan_kartu(judul, nilai, satuan="", catatan=""):
-    st.markdown(f'<div class="card-label">{judul}</div>', unsafe_allow_html=True)
-    st.markdown(f'<div class="card-value">{nilai} <span class="card-unit">{satuan}</span></div>', unsafe_allow_html=True)
-    st.markdown(f'<div class="card-note">{catatan}</div>', unsafe_allow_html=True)
+    html_content = f"""
+    <div class="dashboard-card">
+        <div class="card-label">{judul}</div>
+        <div class="card-value">{nilai} <span class="card-unit">{satuan}</span></div>
+        <div class="card-note">{catatan}</div>
+    </div>
+    """
+    st.markdown(html_content, unsafe_allow_html=True)
 
 def tampilkan_hero(pill, judul, teks):
     st.markdown(f'<div class="hero"><div class="green-pill">{pill}</div>', unsafe_allow_html=True)
@@ -720,25 +731,13 @@ if halaman == "Dashboard":
 
     c1, c2, c3, c4 = st.columns(4)
     with c1: 
-        with st.container():
-            st.markdown('<div class="dashboard-card">', unsafe_allow_html=True)
-            tampilkan_kartu("Kebutuhan Kalori Harian", format_angka(tdee), "kkal", "Estimasi kebutuhan energi")
-            st.markdown('</div>', unsafe_allow_html=True)
+        tampilkan_kartu("Kebutuhan Kalori Harian", format_angka(tdee), "kkal", "Estimasi kebutuhan energi")
     with c2: 
-        with st.container():
-            st.markdown('<div class="dashboard-card">', unsafe_allow_html=True)
-            tampilkan_kartu("Kalori per Porsi", format_angka(porsi), "kkal", "Target untuk satu dari 3 porsi utama")
-            st.markdown('</div>', unsafe_allow_html=True)
+        tampilkan_kartu("Kalori per Porsi", format_angka(porsi), "kkal", "Target untuk satu dari 3 porsi utama")
     with c3: 
-        with st.container():
-            st.markdown('<div class="dashboard-card">', unsafe_allow_html=True)
-            tampilkan_kartu("Protein Harian", f"{protein_harian:.0f}", "gram", "20% dari kebutuhan energi")
-            st.markdown('</div>', unsafe_allow_html=True)
+        tampilkan_kartu("Protein Harian", f"{protein_harian:.0f}", "gram", "20% dari kebutuhan energi")
     with c4: 
-        with st.container():
-            st.markdown('<div class="dashboard-card">', unsafe_allow_html=True)
-            tampilkan_kartu("Indeks Massa Tubuh", f"{bmi:.1f}", "", kategori)
-            st.markdown('</div>', unsafe_allow_html=True)
+        tampilkan_kartu("Indeks Massa Tubuh", f"{bmi:.1f}", "", kategori)
 
     st.markdown("<br>", unsafe_allow_html=True)
     kiri, kanan = st.columns([1, 1.6], gap="large")
@@ -842,28 +841,16 @@ elif halaman == "Profil Pengguna":
 
         c1, c2 = st.columns(2)
         with c1: 
-            with st.container():
-                st.markdown('<div class="dashboard-card">', unsafe_allow_html=True)
-                tampilkan_kartu("BMR", format_angka(bmr), "kkal", "Energi saat istirahat")
-                st.markdown('</div>', unsafe_allow_html=True)
+            tampilkan_kartu("BMR", format_angka(bmr), "kkal", "Energi saat istirahat")
         with c2: 
-            with st.container():
-                st.markdown('<div class="dashboard-card">', unsafe_allow_html=True)
-                tampilkan_kartu("TDEE", format_angka(tdee), "kkal", "Estimasi energi harian")
-                st.markdown('</div>', unsafe_allow_html=True)
+            tampilkan_kartu("TDEE", format_angka(tdee), "kkal", "Estimasi energi harian")
 
         st.markdown("<br>", unsafe_allow_html=True)
         c3, c4 = st.columns(2)
         with c3: 
-            with st.container():
-                st.markdown('<div class="dashboard-card">', unsafe_allow_html=True)
-                tampilkan_kartu("BMI", f"{bmi:.1f}", "", kategori)
-                st.markdown('</div>', unsafe_allow_html=True)
+            tampilkan_kartu("BMI", f"{bmi:.1f}", "", kategori)
         with c4: 
-            with st.container():
-                st.markdown('<div class="dashboard-card">', unsafe_allow_html=True)
-                tampilkan_kartu("Target Kalori", format_angka(porsi), "kkal", "Per porsi utama")
-                st.markdown('</div>', unsafe_allow_html=True)
+            tampilkan_kartu("Target Kalori", format_angka(porsi), "kkal", "Per porsi utama")
 
         st.markdown("<br>", unsafe_allow_html=True)
         st.markdown(f'<div class="info-box">Kebutuhan energi harian Anda diperkirakan sebesar {format_angka(tdee)} kkal. Perhitungan menggunakan rumus Mifflin-St Jeor dan faktor aktivitas yang dipilih pada sidebar.</div>', unsafe_allow_html=True)
@@ -874,20 +861,11 @@ elif halaman == "Profil Pengguna":
 
     m1, m2, m3 = st.columns(3)
     with m1: 
-        with st.container():
-            st.markdown('<div class="dashboard-card">', unsafe_allow_html=True)
-            tampilkan_kartu("Protein", f"{protein_harian:.1f}", "gram / hari", "20% energi harian")
-            st.markdown('</div>', unsafe_allow_html=True)
+        tampilkan_kartu("Protein", f"{protein_harian:.1f}", "gram / hari", "20% energi harian")
     with m2: 
-        with st.container():
-            st.markdown('<div class="dashboard-card">', unsafe_allow_html=True)
-            tampilkan_kartu("Karbohidrat", f"{karbo_harian:.1f}", "gram / hari", "50% energi harian")
-            st.markdown('</div>', unsafe_allow_html=True)
+        tampilkan_kartu("Karbohidrat", f"{karbo_harian:.1f}", "gram / hari", "50% energi harian")
     with m3: 
-        with st.container():
-            st.markdown('<div class="dashboard-card">', unsafe_allow_html=True)
-            tampilkan_kartu("Lemak", f"{lemak_harian:.1f}", "gram / hari", "30% energi harian")
-            st.markdown('</div>', unsafe_allow_html=True)
+        tampilkan_kartu("Lemak", f"{lemak_harian:.1f}", "gram / hari", "30% energi harian")
 
     st.markdown("<br>", unsafe_allow_html=True)
     st.markdown('<div class="info-box">BMR dan TDEE adalah estimasi, bukan pengukuran langsung. Kebutuhan energi aktual dapat berbeda berdasarkan kondisi kesehatan, komposisi tubuh, dan tujuan pengguna.</div>', unsafe_allow_html=True)
@@ -911,25 +889,13 @@ elif halaman == "Rekomendasi Makanan":
 
         t1, t2, t3, t4 = st.columns(4)
         with t1: 
-            with st.container():
-                st.markdown('<div class="dashboard-card">', unsafe_allow_html=True)
-                tampilkan_kartu("Kalori", format_angka(porsi), "kkal", "Target per porsi")
-                st.markdown('</div>', unsafe_allow_html=True)
+            tampilkan_kartu("Kalori", format_angka(porsi), "kkal", "Target per porsi")
         with t2: 
-            with st.container():
-                st.markdown('<div class="dashboard-card">', unsafe_allow_html=True)
-                tampilkan_kartu("Protein", f"{protein_porsi:.1f}", "gram", "Target per porsi")
-                st.markdown('</div>', unsafe_allow_html=True)
+            tampilkan_kartu("Protein", f"{protein_porsi:.1f}", "gram", "Target per porsi")
         with t3: 
-            with st.container():
-                st.markdown('<div class="dashboard-card">', unsafe_allow_html=True)
-                tampilkan_kartu("Karbohidrat", f"{karbo_porsi:.1f}", "gram", "Target per porsi")
-                st.markdown('</div>', unsafe_allow_html=True)
+            tampilkan_kartu("Karbohidrat", f"{karbo_porsi:.1f}", "gram", "Target per porsi")
         with t4: 
-            with st.container():
-                st.markdown('<div class="dashboard-card">', unsafe_allow_html=True)
-                tampilkan_kartu("Lemak", f"{lemak_porsi:.1f}", "gram", "Target per porsi")
-                st.markdown('</div>', unsafe_allow_html=True)
+            tampilkan_kartu("Lemak", f"{lemak_porsi:.1f}", "gram", "Target per porsi")
 
         st.markdown("<br>", unsafe_allow_html=True)
         jumlah_menu = st.selectbox("Jumlah rekomendasi", [5, 10, 15, 20], index=0)
@@ -970,20 +936,11 @@ elif halaman == "Analisis Nutrisi":
 
     c1, c2, c3 = st.columns(3)
     with c1: 
-        with st.container():
-            st.markdown('<div class="dashboard-card">', unsafe_allow_html=True)
-            tampilkan_kartu("BMR", format_angka(bmr), "kkal", "Energi basal")
-            st.markdown('</div>', unsafe_allow_html=True)
+        tampilkan_kartu("BMR", format_angka(bmr), "kkal", "Energi basal")
     with c2: 
-        with st.container():
-            st.markdown('<div class="dashboard-card">', unsafe_allow_html=True)
-            tampilkan_kartu("TDEE", format_angka(tdee), "kkal", "Kebutuhan harian")
-            st.markdown('</div>', unsafe_allow_html=True)
+        tampilkan_kartu("TDEE", format_angka(tdee), "kkal", "Kebutuhan harian")
     with c3: 
-        with st.container():
-            st.markdown('<div class="dashboard-card">', unsafe_allow_html=True)
-            tampilkan_kartu("Target per Porsi", format_angka(porsi), "kkal", "Satu dari 3 porsi utama")
-            st.markdown('</div>', unsafe_allow_html=True)
+        tampilkan_kartu("Target per Porsi", format_angka(porsi), "kkal", "Satu dari 3 porsi utama")
 
     st.markdown("<br>", unsafe_allow_html=True)
 
