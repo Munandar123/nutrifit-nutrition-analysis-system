@@ -1,0 +1,44 @@
+{
+  "profil_dianalisis": false,
+  "nama_pengguna": "kharis munandar",
+  "berat_pengguna": 78,
+  "tinggi_pengguna": 175,
+  "usia_pengguna": 21,
+  "gender_pengguna": "Pria",
+  "aktivitas_pengguna": "Cukup",
+  "tujuan_pengguna": "Menjaga Berat Badan",
+  "koreksi_kj": true,
+  "meal_plan": [],
+  "riwayat_uji": [
+    {
+      "Uji Ke": 1,
+      "Nama": "kharis munandar",
+      "Gender": "Pria",
+      "Usia": 21,
+      "BB (kg)": 80,
+      "TB (cm)": 175,
+      "Aktivitas": "Jarang",
+      "Tujuan": "Menjaga Berat Badan",
+      "BMR (kkal)": 1794,
+      "TDEE (kkal)": 2466,
+      "Target Kalori (kkal)": 2466,
+      "Rekomendasi #1": "Susu Rasa Stroberi",
+      "Cosine Similarity": 0.9956
+    },
+    {
+      "Uji Ke": 2,
+      "Nama": "kharis munandar",
+      "Gender": "Pria",
+      "Usia": 21,
+      "BB (kg)": 78,
+      "TB (cm)": 175,
+      "Aktivitas": "Cukup",
+      "Tujuan": "Menjaga Berat Badan",
+      "BMR (kkal)": 1774,
+      "TDEE (kkal)": 2749,
+      "Target Kalori (kkal)": 2749,
+      "Rekomendasi #1": "Susu Rasa Stroberi",
+      "Cosine Similarity": 0.9955
+    }
+  ]
+}
