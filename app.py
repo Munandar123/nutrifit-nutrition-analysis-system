@@ -19,7 +19,10 @@ from kamus_makanan import terjemahkan_kategori, terjemahkan_nama_makanan
 # 1. KONFIGURASI HALAMAN
 # =========================================================
 
-LOGO_PATH = Path(__file__).parent / "assets" / "nutrifit_logo.jpg"
+_BASE_DIR = Path(__file__).parent
+LOGO_PATH = _BASE_DIR / "assets" / "nutrifit_logo.jpg"
+if not LOGO_PATH.exists():
+    LOGO_PATH = _BASE_DIR / "nutrifit_logo.jpg"
 
 st.set_page_config(
     page_title="NutriFit | Dasbor Nutrisi Pintar",
