@@ -1153,6 +1153,22 @@ def render_macro_bars(makro_list: list[tuple[str, float, int, float, str]]):
     render_html(f'<div class="surface-card">{"".join(blocks)}</div>')
 
 
+def render_steps_card(judul: str, langkah_list: list[tuple[str, str]]):
+    items_html = "".join(
+        f'<div style="padding:10px 0; border-bottom:1px dashed #EDF1F5;">'
+        f'<div style="font-size:13.5px; font-weight:700; color:#17212B; margin-bottom:3px;">{esc(judul_step)}</div>'
+        f'<div style="font-size:13px; color:#596675; line-height:1.55;">{esc(isi_step)}</div>'
+        f'</div>'
+        for judul_step, isi_step in langkah_list
+    )
+    render_html(
+        f'<div class="surface-card">'
+        f'<div style="font-size:15px; font-weight:800; color:#17212B; margin-bottom:6px;">{esc(judul)}</div>'
+        f'{items_html}'
+        f'</div>'
+    )
+
+
 def render_info_box(teks_html: str):
     render_html(f'<div class="info-box">{teks_html}</div>')
 
@@ -1918,11 +1934,15 @@ elif halaman == "Analisis Nutrisi":
 
             scatter = (
                 alt.Chart(df)
-                .mark_circle(size=75, opacity=0.78)
+                .mark_circle(size=70, opacity=0.78)
                 .encode(
                     x=alt.X("calories:Q", title="Kalori (kkal)"),
                     y=alt.Y("protein:Q", title="Protein (g)"),
-                    color=alt.Color("grup_makanan:N", title="Kelompok Makanan"),
+                    color=alt.Color(
+                        "grup_makanan:N",
+                        title=None,
+                        legend=alt.Legend(orient="bottom", direction="horizontal", columns=2, labelFontSize=11, labelLimit=0),
+                    ),
                     tooltip=[
                         alt.Tooltip("food_name_id:N", title="Makanan"),
                         alt.Tooltip("grup_makanan:N", title="Kelompok"),
@@ -1934,7 +1954,8 @@ elif halaman == "Analisis Nutrisi":
                     ],
                 )
                 .interactive()
-                .properties(height=360)
+                .properties(height=340, padding={"top": 12, "bottom": 18, "left": 8, "right": 8}, background="#FFFFFF")
+                .configure_view(strokeWidth=0)
             )
             st.altair_chart(scatter, width="stretch")
 
@@ -2065,6 +2086,17 @@ elif halaman == "Uji & Penjelasan Metode":
         "Penjelasan Alur & Evaluasi Metode Content-Based Filtering",
         "Halaman ini merangkum seluruh tahapan perhitungan matematis, substitusi angka profil pengguna aktif, metrik evaluasi rekomendasi, dan riwayat pengujian untuk dipresentasikan saat sidang.",
         badge_kanan=f"Dataset: {len(df) if df is not None else 0} item makanan",
+    )
+
+    render_steps_card(
+        "Ringkasan Alur Kerja Sistem",
+        [
+            ("Langkah 1 — Hitung Kebutuhan Tubuh", "Data fisik (berat, tinggi, usia, jenis kelamin) dihitung memakai rumus Mifflin-St Jeor untuk mendapat BMR, lalu dikalikan faktor aktivitas untuk mendapat kebutuhan kalori harian (TDEE)."),
+            ("Langkah 2 — Tentukan Target per Porsi", "Kebutuhan harian dibagi rata menjadi 3 porsi utama (masing-masing 1/3 dari kalori, protein 20%, karbohidrat 50%, lemak 30%)."),
+            ("Langkah 3 — Normalisasi Min-Max (0–1)", "Karena satuan kalori (ratusan–ribuan) jauh lebih besar dari protein/lemak (satuan–puluhan), semua angka diubah ke skala 0 sampai 1 agar adil saat dibandingkan."),
+            ("Langkah 4 — Hitung Cosine Similarity", "Sistem mengukur tingkat kemiripan antara vektor target pengguna dan setiap makanan di dataset (nilai 0 sampai 1; semakin mendekati 1 berarti semakin mirip)."),
+            ("Langkah 5 — Peringkat & Paket Menu", "Makanan diurutkan dari skor kemiripan tertinggi, lalu disusun menjadi rekomendasi per porsi dan Paket Menu Harian (Sarapan 25%, Makan Siang 40%, Makan Malam 35%)."),
+        ],
     )
 
     k1, k2 = st.columns(2, gap="large")
