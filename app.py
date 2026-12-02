@@ -152,9 +152,64 @@ st.markdown(
         font-weight: 600 !important;
     }
 
-    /* Sembunyikan lingkaran radio bawaan agar tampil seperti tab pill */
-    div[data-testid="stRadio"] > div[role="radiogroup"] label > div:first-child {
+    /* Sembunyikan lingkaran radio bawaan agar tampil seperti tab pill di semua versi Streamlit */
+    div[data-testid="stRadio"] > div[role="radiogroup"] label > div:first-child,
+    div[data-testid="stRadio"] [data-baseweb="radio"] > div:first-child,
+    div[data-testid="stRadio"] input[type="radio"] {
         display: none !important;
+    }
+
+    /* Paksa warna label & tombol +/- agar konsisten di Streamlit Cloud / Dark Mode */
+    [data-testid="stWidgetLabel"] p,
+    .stApp label {
+        color: #17212B !important;
+        font-weight: 600 !important;
+    }
+
+    [data-testid="stNumberInput"] button {
+        background-color: #F1F5F9 !important;
+        color: #17212B !important;
+        border: 1px solid #DCE2E8 !important;
+    }
+
+    [data-testid="stNumberInput"] button svg {
+        fill: #17212B !important;
+    }
+
+    /* =========================
+       RESPONSIF TABLET & HP
+    ========================= */
+    @media (max-width: 1024px) {
+        .block-container {
+            padding-left: 1.4rem !important;
+            padding-right: 1.4rem !important;
+        }
+    }
+
+    @media (max-width: 640px) {
+        .block-container {
+            padding-top: 1.2rem !important;
+            padding-left: 0.9rem !important;
+            padding-right: 0.9rem !important;
+        }
+        .hero-card {
+            padding: 18px 16px !important;
+        }
+        .hero-title {
+            font-size: 21px !important;
+        }
+        .macro-grid {
+            grid-template-columns: repeat(2, 1fr) !important;
+        }
+        div[data-testid="stRadio"] > div[role="radiogroup"] {
+            justify-content: center !important;
+        }
+        div[data-testid="stRadio"] > div[role="radiogroup"] label {
+            padding: 7px 10px !important;
+        }
+        div[data-testid="stRadio"] > div[role="radiogroup"] label p {
+            font-size: 12px !important;
+        }
     }
 
     .brand {
