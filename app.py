@@ -1,5 +1,7 @@
+import base64
 import html
 import json
+import time
 import uuid
 from pathlib import Path
 
@@ -17,12 +19,21 @@ from kamus_makanan import terjemahkan_kategori, terjemahkan_nama_makanan
 # 1. KONFIGURASI HALAMAN
 # =========================================================
 
+LOGO_PATH = Path(__file__).parent / "assets" / "nutrifit_logo.jpg"
+
 st.set_page_config(
     page_title="NutriFit | Dasbor Nutrisi Pintar",
-    page_icon="🥗",
+    page_icon=str(LOGO_PATH) if LOGO_PATH.exists() else "🥗",
     layout="wide",
     initial_sidebar_state="collapsed",
 )
+
+
+@st.cache_data
+def load_logo_b64() -> str:
+    if LOGO_PATH.exists():
+        return base64.b64encode(LOGO_PATH.read_bytes()).decode("utf-8")
+    return ""
 
 
 # =========================================================
@@ -1273,12 +1284,14 @@ def terapkan_form_utama():
     st.session_state["tujuan_pengguna"] = "Menjaga Berat Badan"
     st.session_state["profil_dianalisis"] = True
     st.session_state["pending_log"] = True
+    st.session_state["show_loading"] = True
     simpan_state_lokal()
 
 
 def mulai_analisis_sidebar():
     st.session_state["profil_dianalisis"] = True
     st.session_state["pending_log"] = True
+    st.session_state["show_loading"] = True
     simpan_state_lokal()
 
 
@@ -1324,17 +1337,57 @@ for k_def, v_def in DEFAULTS_PROFIL.items():
 
 nav_col_brand, nav_col_menu, nav_col_aksi = st.columns([1.15, 2.75, 0.65], vertical_alignment="center")
 with nav_col_brand:
-    render_html(
-        """
-        <div class="topbar-brand">
-            <div class="brand-icon">N</div>
-            <div>
-                <div class="brand-name">Nutri<span>Fit</span></div>
-                <div class="brand-sub">Content-Based Filtering</div>
+    logo_b64 = load_logo_b64()
+    if logo_b64:
+        render_html(
+            f"""
+            <div class="topbar-brand">
+                <img src="data:image/jpeg;base64,{logo_b64}" alt="NutriFit by Nandar" style="height:46px; width:auto; border-radius:10px; object-fit:contain;" />
             </div>
-        </div>
-        """
+            """
+        )
+    else:
+        render_html(
+            """
+            <div class="topbar-brand">
+                <div class="brand-icon">N</div>
+                <div>
+                    <div class="brand-name">Nutri<span>Fit</span></div>
+                    <div class="brand-sub">Content-Based Filtering</div>
+                </div>
+            </div>
+            """
+        )
+
+if st.session_state.get("show_loading", False):
+    logo_b64_load = load_logo_b64()
+    img_load = (
+        f'<img src="data:image/jpeg;base64,{logo_b64_load}" alt="NutriFit" style="width:220px; max-width:75%; border-radius:16px; margin-bottom:16px; animation: pulseLogo 1.2s ease-in-out infinite;" />'
+        if logo_b64_load
+        else '<div style="font-size:32px; font-weight:800; color:#17212B; margin-bottom:12px;">NutriFit</div>'
     )
+    placeholder_load = st.empty()
+    with placeholder_load.container():
+        st.markdown(
+            f"""
+            <style>
+            @keyframes pulseLogo {{
+                0% {{ transform: scale(0.97); opacity: 0.85; }}
+                50% {{ transform: scale(1.03); opacity: 1; }}
+                100% {{ transform: scale(0.97); opacity: 0.85; }}
+            }}
+            </style>
+            <div style="display:flex; flex-direction:column; align-items:center; justify-content:center; padding:60px 20px; background:#FFFFFF; border:1px solid #E5EAF0; border-radius:18px; margin:20px 0; text-align:center;">
+                {img_load}
+                <div style="font-size:17px; font-weight:700; color:#17212B;">Menghitung kebutuhan kalori &amp; menyusun rekomendasi menu...</div>
+                <div style="font-size:13px; color:#6B7785; margin-top:6px;">Content-Based Filtering • Min-Max Normalization &amp; Cosine Similarity</div>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+    time.sleep(1.1)
+    st.session_state["show_loading"] = False
+    placeholder_load.empty()
 
 with nav_col_menu:
     halaman = st.radio(
