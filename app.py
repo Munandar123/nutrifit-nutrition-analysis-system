@@ -51,7 +51,7 @@ st.markdown(
     }
 
     .block-container {
-        padding-top: 2.2rem !important;
+        padding-top: 3.8rem !important;
         padding-bottom: 3rem !important;
         padding-left: 2.2rem !important;
         padding-right: 2.2rem !important;
@@ -159,11 +159,32 @@ st.markdown(
         display: none !important;
     }
 
-    /* Paksa warna label & tombol +/- agar konsisten di Streamlit Cloud / Dark Mode */
+    /* Paksa warna label, placeholder, tombol +/- & tombol submit agar konsisten di Streamlit Cloud / Dark Mode */
     [data-testid="stWidgetLabel"] p,
     .stApp label {
         color: #17212B !important;
         font-weight: 600 !important;
+    }
+
+    .stApp input::placeholder {
+        color: #6B7785 !important;
+        opacity: 1 !important;
+    }
+
+    .stApp [data-baseweb="select"] svg {
+        fill: #17212B !important;
+    }
+
+    [data-testid="stFormSubmitButton"] button {
+        background-color: #C4F43B !important;
+        color: #151A20 !important;
+        border: 1px solid #B5E62A !important;
+        border-radius: 10px !important;
+        font-weight: 700 !important;
+    }
+
+    [data-testid="stFormSubmitButton"] button:hover {
+        background-color: #B3E52B !important;
     }
 
     [data-testid="stNumberInput"] button {
