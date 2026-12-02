@@ -1,5 +1,6 @@
 import html
 import json
+import uuid
 from pathlib import Path
 
 import altair as alt
@@ -1166,7 +1167,19 @@ def render_footer():
 # 5. STATE MEAL PLANNER, RIWAYAT UJI & CALLBACK
 # =========================================================
 
-STATE_FILE = Path(__file__).parent / ".nutrifit_state.json"
+SESSIONS_DIR = Path(__file__).parent / ".nutrifit_sessions"
+SESSIONS_DIR.mkdir(exist_ok=True)
+
+
+def ambil_state_file() -> Path:
+    sid = st.query_params.get("sid", "")
+    if not sid or not str(sid).isalnum():
+        sid = uuid.uuid4().hex[:10]
+        st.query_params["sid"] = sid
+    return SESSIONS_DIR / f"state_{sid}.json"
+
+
+STATE_FILE = ambil_state_file()
 KEYS_SIMPAN = (
     "profil_dianalisis",
     "nama_pengguna",
@@ -1486,14 +1499,14 @@ if halaman == "Beranda":
                             domain=["BMR (Energi Istirahat)", "Energi Aktivitas Fisik"],
                             range=["#A8D927", "#1E293B"],
                         ),
-                        legend=alt.Legend(orient="bottom", direction="horizontal", columns=2, title=None, labelFontSize=12, labelLimit=220),
+                        legend=alt.Legend(orient="bottom", direction="vertical", columns=1, title=None, labelFontSize=12, labelLimit=0),
                     ),
                     tooltip=[
                         alt.Tooltip("Komponen:N", title="Komponen"),
                         alt.Tooltip("Kalori:Q", title="Energi (kkal)", format=",.0f"),
                     ],
                 )
-                .properties(height=265, padding={"top": 14, "bottom": 10, "left": 10, "right": 10}, background="#FFFFFF")
+                .properties(height=285, padding={"top": 14, "bottom": 24, "left": 10, "right": 10}, background="#FFFFFF")
                 .configure_view(strokeWidth=0)
             )
             st.altair_chart(donut, width="stretch")
@@ -1891,11 +1904,11 @@ elif halaman == "Analisis Nutrisi":
                                 domain=["Protein", "Karbohidrat", "Lemak"],
                                 range=["#94CC16", "#7C3AED", "#F59E0B"],
                             ),
-                            legend=alt.Legend(orient="bottom", direction="horizontal", columns=3, title=None, labelFontSize=12),
+                            legend=alt.Legend(orient="bottom", direction="horizontal", columns=3, title=None, labelFontSize=12, labelLimit=0),
                         ),
                         tooltip=["Gizi Makro", "Persentase (%)", "Harian (g)", "Per Porsi (g)"],
                     )
-                    .properties(height=245, padding={"top": 14, "bottom": 10, "left": 10, "right": 10}, background="#FFFFFF")
+                    .properties(height=265, padding={"top": 14, "bottom": 24, "left": 10, "right": 10}, background="#FFFFFF")
                     .configure_view(strokeWidth=0)
                 )
                 st.altair_chart(makro_pie, width="stretch")
