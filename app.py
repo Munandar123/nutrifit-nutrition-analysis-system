@@ -32,10 +32,10 @@ st.set_page_config(
 )
 
 
-@st.cache_data
 def load_logo_b64() -> str:
-    if LOGO_PATH.exists():
-        return base64.b64encode(LOGO_PATH.read_bytes()).decode("utf-8")
+    for p in (_BASE_DIR / "assets" / "nutrifit_logo.jpg", _BASE_DIR / "nutrifit_logo.jpg"):
+        if p.exists():
+            return base64.b64encode(p.read_bytes()).decode("utf-8")
     return ""
 
 
