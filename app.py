@@ -1524,6 +1524,7 @@ if halaman == "Beranda":
                 )
                 .properties(height=285, padding={"top": 14, "bottom": 24, "left": 10, "right": 10}, background="#FFFFFF")
                 .configure_view(strokeWidth=0)
+                .configure_legend(labelColor="#17212B", titleColor="#17212B")
             )
             st.altair_chart(donut, width="stretch")
 
@@ -1895,7 +1896,14 @@ elif halaman == "Analisis Nutrisi":
                     rule = alt.Chart(pd.DataFrame({"target": [porsi_utama]})).mark_rule(
                         color="#17212B", strokeDash=[5, 4], strokeWidth=2
                     ).encode(x="target:Q")
-                    st.altair_chart(bar_chart + rule, width="stretch")
+                    st.altair_chart(
+                        (bar_chart + rule)
+                        .properties(background="#FFFFFF")
+                        .configure_view(strokeWidth=0)
+                        .configure_axis(labelColor="#344054", titleColor="#17212B", gridColor="#E5EAF0", domainColor="#CBD5E1", tickColor="#CBD5E1")
+                        .configure_legend(labelColor="#17212B", titleColor="#17212B"),
+                        width="stretch",
+                    )
 
             with col_chart2:
                 render_header("Ringkasan Target Gizi Makro", "Target harian dan per porsi utama")
@@ -1926,6 +1934,7 @@ elif halaman == "Analisis Nutrisi":
                     )
                     .properties(height=265, padding={"top": 14, "bottom": 24, "left": 10, "right": 10}, background="#FFFFFF")
                     .configure_view(strokeWidth=0)
+                    .configure_legend(labelColor="#17212B", titleColor="#17212B")
                 )
                 st.altair_chart(makro_pie, width="stretch")
 
@@ -1956,6 +1965,8 @@ elif halaman == "Analisis Nutrisi":
                 .interactive()
                 .properties(height=340, padding={"top": 12, "bottom": 18, "left": 8, "right": 8}, background="#FFFFFF")
                 .configure_view(strokeWidth=0)
+                .configure_axis(labelColor="#344054", titleColor="#17212B", gridColor="#E5EAF0", domainColor="#CBD5E1", tickColor="#CBD5E1")
+                .configure_legend(labelColor="#17212B", titleColor="#17212B")
             )
             st.altair_chart(scatter, width="stretch")
 
